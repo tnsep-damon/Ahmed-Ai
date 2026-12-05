@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101321"><meta name="description" content="AHMED AI — مساحة التعلّم الذكية">
+  <title>AHMED AI — مساحة التعلّم الذكية</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <a class="brand auth-brand"><span class="brand-mark">A</span><span>AHMED <b>AI</b></span></a>
+    <div class="auth-heading"><span class="eyebrow">YOUR LEARNING SPACE</span><h1 id="authTitle">مرحباً بعودتك</h1><p id="authSubtitle">سجّل الدخول لمتابعة رحلتك التعليمية.</p></div>
+    <form id="authForm">
+      <label id="nameLabel" class="hidden">الاسم<input id="name" autocomplete="name" maxlength="70"></label>
+      <label id="emailLabel">البريد الإلكتروني<input id="email" type="email" autocomplete="email" required></label>
+      <label id="passwordLabel">كلمة المرور<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="primary-btn auth-submit" id="authSubmit">تسجيل الدخول <span>↗</span></button>
+    </form>
+    <div class="auth-switch"><span id="switchText">ليس لديك حساب؟</span> <button id="switchAuth">إنشاء حساب</button></div>
+    <div class="auth-bottom"><button id="authLang">EN</button><button id="authTheme">☼</button></div>
+  </div>
+  <div class="auth-art"><div class="auth-orbit"></div><div class="auth-logo">A<span>AI</span></div><h2>Learn smarter.<br>Achieve more.</h2><p>كل ما تحتاجه للتعلّم في مساحة واحدة.</p></div>
+</div>
+
+<div class="app-shell hidden" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand"><span class="brand-mark">A</span><span>AHMED <b>AI</b></span></a>
+    <button class="new-chat" id="newChat"><span>＋</span><span data-i18n="newChat">محادثة جديدة</span></button>
+    <div class="nav-label" data-i18n="workspace">مساحة التعلّم</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="home"><span>⌂</span><span data-i18n="overview">نظرة عامة</span></button>
+      <button class="nav-item" data-view="tutor"><span>✧</span><span data-i18n="tutor">المدرس الذكي</span><em>AI</em></button>
+      <button class="nav-item" data-view="summaries"><span>▤</span><span data-i18n="files">ملفاتي وملخصاتي</span></button>
+      <button class="nav-item" data-view="quiz"><span>☷</span><span data-i18n="quizzes">الاختبارات</span></button>
+      <button class="nav-item" data-view="cards"><span>▧</span><span data-i18n="flashcards">البطاقات التعليمية</span></button>
+      <button class="nav-item hidden" id="adminNav" data-view="admin"><span>⚙</span><span data-i18n="admin">الإدارة</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="upgrade-card"><div class="upgrade-icon">✦</div><strong data-i18n="upgradeTitle">ارتقِ بتجربتك</strong><p data-i18n="upgradeText">مساحة تعلّم أوسع وأدوات أكثر.</p><button class="upgrade-btn" id="planBtn" data-i18n="plan">الخطة المجانية</button></div>
+      <button class="nav-item" id="themeToggle"><span>☼</span><span data-i18n="theme">تغيير المظهر</span></button>
+      <div class="profile"><div class="avatar" id="avatar">A</div><div class="profile-data"><strong id="userName">User</strong><small id="userPlan">Free plan</small></div><button class="logout" id="logout" title="Logout">↪</button></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+      <div class="breadcrumb"><span data-i18n="workspace">مساحة التعلّم</span><span>/</span><b id="pageTitle" data-i18n="overview">نظرة عامة</b></div>
+      <div class="top-actions"><span class="usage-pill" id="usagePill">0 / 80</span><button class="pill-btn" id="langBtn">EN</button><button class="icon-btn" id="themeBtn">☼</button></div>
+    </header>
+    <section class="content" id="homeView">
+      <div class="welcome-row"><div><div class="eyebrow"><i class="live-dot"></i><span data-i18n="learningSpace">مساحة تعلّمك الذكية</span></div><h1><span data-i18n="welcome">أهلاً بك،</span> <span class="gradient-text" id="welcomeName">AHMED AI</span></h1><p class="subheading" data-i18n="welcomeSub">ماذا تريد أن تتعلّم اليوم؟</p></div><div class="date-chip">✦ <span data-i18n="personalAssistant">مساعدك الشخصي</span></div></div>
+      <div class="hero-card"><div class="hero-copy"><span class="hero-tag">AHMED AI ✦</span><h2 data-i18n="heroTitle">كل فكرة صعبة،<br>لها طريقة أسهل.</h2><p data-i18n="heroText">اسأل، افهم، لخّص، واختبر معلوماتك في مكان واحد.</p><button class="primary-btn" data-open="tutor"><span data-i18n="startLearning">ابدأ التعلّم</span><span>↗</span></button></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="core">A<small>AI</small></div><span class="float-chip">✧ Learn</span></div></div>
+      <div class="section-heading"><div><h2 data-i18n="toolsTitle">أدواتك التعليمية</h2><p data-i18n="toolsSub">كل ما تحتاجه لتتقدم في دراستك.</p></div></div>
+      <div class="tool-grid">
+        <button class="tool-card" data-open="tutor"><span class="tool-icon violet">✧</span><b data-i18n="tutor">المدرس الذكي</b><small data-i18n="tutorDesc">اشرح لي أي موضوع خطوة بخطوة.</small><i>↗</i></button>
+        <button class="tool-card" data-open="summaries"><span class="tool-icon blue">▤</span><b data-i18n="files">ملفاتي وملخصاتي</b><small data-i18n="summaryDesc">ارفع ملفاتك ولخّصها.</small><i>↗</i></button>
+        <button class="tool-card" data-open="quiz"><span class="tool-icon orange">☷</span><b data-i18n="quizzes">الاختبارات</b><small data-i18n="quizDesc">اختبر فهمك بأسئلة متنوعة.</small><i>↗</i></button>
+        <button class="tool-card" data-open="cards"><span class="tool-icon green">▧</span><b data-i18n="flashcards">البطاقات التعليمية</b><small data-i18n="cardsDesc">راجع أهم المفاهيم بسهولة.</small><i>↗</i></button>
+      </div>
+      <div class="bottom-grid">
+        <div class="panel"><div class="panel-heading"><div><h3 data-i18n="recentChats">محادثاتك الأخيرة</h3><p data-i18n="recentChatsSub">تابع من حيث توقفت.</p></div></div><div id="recentChats" class="recent-list empty-state">لا توجد محادثات بعد.</div></div>
+        <div class="panel"><div class="panel-heading"><div><h3 data-i18n="yourActivity">نشاطك اليوم</h3><p data-i18n="activitySub">استخدامك اليومي.</p></div><span class="progress-ring" id="usageRing">0</span></div><div class="progress-track"><span id="usageBar"></span></div><div class="progress-foot"><span data-i18n="dailyUsage">طلبات اليوم</span><b id="usageText">0 / 80</b></div></div>
+      </div>
+      <footer><span>© 2026 AHMED AI</span><span data-i18n="footer">تعلّم بطريقتك، وتقدّم بثقة.</span></footer>
+    </section>
+    <section class="content feature-view hidden" id="featureView"><button class="back-link" id="backHome">← <span data-i18n="backHome">العودة للرئيسية</span></button><div class="feature-heading"><span class="feature-kicker">AHMED AI / <span id="featureKicker">TOOL</span></span><h1 id="featureTitle"></h1><p id="featureDescription"></p></div><div id="featureBody"></div></section>
+  </main>
+</div>
+<div class="modal hidden" id="resultModal"><div class="modal-card"><div class="modal-head"><h3 id="resultTitle">Result</h3><button id="closeModal">×</button></div><div class="result-content" id="resultContent"></div><button class="secondary-btn" id="copyResult">نسخ النتيجة</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body></html>
