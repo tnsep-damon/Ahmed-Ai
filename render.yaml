@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: ahmed-ai
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: ahmed-ai-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: 14
+      - key: MAX_DAILY_AI_REQUESTS
+        value: 25
+      - key: MAX_GLOBAL_DAILY_AI_REQUESTS
+        value: 250
