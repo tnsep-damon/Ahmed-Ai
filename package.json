@@ -1,8 +1,8 @@
 {
   "name": "ahmed-ai",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "Bilingual Arabic/English public learning platform powered by Google Gemini",
+  "description": "Bilingual AI learning platform with Gemini tutor, PDF study tools, quizzes, flashcards, and voice interaction",
   "main": "server.js",
   "type": "commonjs",
   "engines": {
