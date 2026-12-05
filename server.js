@@ -199,7 +199,7 @@ function extractGeminiText(data) {
   return parts.map(part => typeof part.text === "string" ? part.text : "").filter(Boolean).join("\\n").trim();
 }
 
-async function geminiResponse({ contents, instructions, maxOutputTokens = 1400 }) {
+async function geminiResponse({ contents, instructions, maxOutputTokens = 1400, responseSchema = null }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
   const response = await fetch(endpoint, {
     method: "POST",
@@ -212,7 +212,8 @@ async function geminiResponse({ contents, instructions, maxOutputTokens = 1400 }
       contents,
       generationConfig: {
         maxOutputTokens,
-        temperature: 0.45
+        temperature: responseSchema ? 0.2 : 0.45,
+        ...(responseSchema ? { responseMimeType: "application/json", responseJsonSchema: responseSchema } : {})
       }
     })
   });
@@ -378,7 +379,7 @@ app.post("/api/files/:id/action", authRequired, async (req, res) => {
   const action = String(req.body?.action || "");
   const prompts = {
     summary: "لخّص هذا الملف باللغة التي يطلبها المستخدم أو بلغة الملف. أنشئ ملخصاً منظماً بالعناوين والنقاط، واشرح المصطلحات الأساسية، ولا تضف معلومات غير موجودة في الملف.",
-    quiz: "أنشئ اختباراً تعليمياً من محتوى الملف باللغة نفسها. أنشئ 10 أسئلة متنوعة، ثم ضع الإجابات الصحيحة في قسم منفصل في النهاية مع تفسير مختصر. لا تستخدم معلومات من خارج الملف.",
+    quiz: "اقرأ الملف المرفق أولاً وحدد موضوعاته ومستوى الطلاب ومصطلحاته. أنشئ بالضبط 10 أسئلة اختيار من متعدد، وكل سؤال له 4 اختيارات مختلفة وإجابة صحيحة واحدة فقط. يجب أن تكون كل معلومة لازمة للإجابة موجودة بوضوح في الملف نفسه؛ لا تستخدم معلوماتك العامة لسد أي نقص ولا تستنتج تفاصيل غير منصوص عليها. نوّع الأسئلة بين الفهم والتطبيق والتذكر، ولا تكرر الفكرة نفسها. لكل سؤال أرفق رقم الصفحة التي استندت إليها (إن أمكن تحديدها) ومقتطفاً قصيراً حرفياً أو قريباً جداً من نص الملف يدعم الإجابة، ثم تفسيراً مختصراً بلغة الملف. لا تجعل الاختيارات ملتبسة أو تجعل أكثر من خيار صحيحاً. راجع بنفسك كل سؤال والإجابة والمقتطف قبل الإخراج. أخرج JSON فقط وفق البنية المحددة.",
     flashcards: "أنشئ 12 بطاقة تعليمية من محتوى الملف. استخدم التنسيق: السؤال: ... ثم الإجابة: ... لكل بطاقة. ركّز على المفاهيم والتعاريف المهمة."
   };
   if (!prompts[action]) return sendError(res, 400, "نوع العملية غير معروف.");
@@ -386,17 +387,64 @@ app.post("/api/files/:id/action", authRequired, async (req, res) => {
     if (!file.gemini_pdf) {
       return sendError(res, 410, "هذا الملف رُفع في إصدار سابق ولا توجد نسخته المحفوظة على الخادم. احذفه ثم ارفعه من جديد.");
     }
+    const contents = [{
+      role: "user",
+      parts: [
+        { inline_data: { mime_type: "application/pdf", data: Buffer.from(file.gemini_pdf).toString("base64") } },
+        { text: prompts[action] }
+      ]
+    }];
+    const instructions = "أنت مساعد تعليمي دقيق في AHMED AI. المصدر الوحيد المسموح به هو ملف PDF المرفق. لا تخترع معلومات أو أرقام صفحات أو اقتباسات. إذا لم يدعم الملف سؤالاً بوضوح فلا تضعه. حافظ على لغة الملف ومستوى الطلاب ومصطلحاته. عند إنشاء اختبار، التزم حرفياً بمخطط JSON المطلوب، واجعل لكل سؤال إجابة صحيحة واحدة فقط.";
+    const quizSchema = {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        questions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              question: { type: "string" },
+              options: { type: "array", items: { type: "string" } },
+              correctIndex: { type: "integer" },
+              explanation: { type: "string" },
+              evidence: { type: "string" },
+              page: { type: "integer" }
+            },
+            required: ["question", "options", "correctIndex", "explanation", "evidence"]
+          }
+        }
+      },
+      required: ["title", "questions"]
+    };
     const answer = await geminiResponse({
-      contents: [{
-        role: "user",
-        parts: [
-          { inline_data: { mime_type: "application/pdf", data: Buffer.from(file.gemini_pdf).toString("base64") } },
-          { text: prompts[action] }
-        ]
-      }],
-      instructions: "أنت مساعد تعليمي في AHMED AI. اعتمد على محتوى الملف المرفق فقط عند تلخيصه أو إنشاء الأسئلة والبطاقات. اجعل المخرجات واضحة ومنظمة وسهلة للمراجعة، ولا تخترع محتوى غير موجود. أجب باللغة العربية أو الإنجليزية بحسب لغة الملف أو الطلب.",
-      maxOutputTokens: action === "summary" ? 3000 : 3500
+      contents,
+      instructions,
+      maxOutputTokens: action === "summary" ? 3000 : 5000,
+      responseSchema: action === "quiz" ? quizSchema : null
     });
+    if (action === "quiz") {
+      let quiz;
+      try { quiz = JSON.parse(answer); } catch { throw new Error("تعذر قراءة الاختبار المنظم. حاول مرة أخرى."); }
+      if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length !== 10) {
+        throw new Error("لم يُنشأ 10 أسئلة مكتملة من الملف. حاول مرة أخرى.");
+      }
+      const seen = new Set();
+      for (const q of quiz.questions) {
+        const normalized = String(q.question || "").toLocaleLowerCase().replace(/[\W_]+/g, "").slice(0, 180);
+        if (!normalized || seen.has(normalized)) throw new Error("تضمن الاختبار سؤالاً فارغاً أو مكرراً. أعد المحاولة.");
+        seen.add(normalized);
+        if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(x => typeof x !== "string" || !x.trim()) || new Set(q.options.map(x => x.trim())).size !== 4) {
+          throw new Error("بعض الأسئلة لا تحتوي أربعة اختيارات مختلفة. أعد المحاولة.");
+        }
+        if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3 || !String(q.explanation || "").trim() || !String(q.evidence || "").trim()) {
+          throw new Error("تعذر التحقق من إجابة أو دليل أحد الأسئلة. أعد المحاولة.");
+        }
+        if (q.page !== undefined && q.page !== null && (!Number.isInteger(q.page) || q.page < 1)) delete q.page;
+      }
+      recordUsage(req.user.id);
+      return res.json({ action, filename: file.filename, quiz });
+    }
     recordUsage(req.user.id);
     res.json({ action, filename: file.filename, result: answer });
   } catch (error) { apiError(res, error); }
